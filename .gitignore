@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+shopping.db
+assignment-source.docx
+~$*.docx
+P11_PhaseI_Report_Draft.pdf

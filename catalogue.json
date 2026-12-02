@@ -1,0 +1,14 @@
+[
+  {"id":"LAP01","category":"laptop","brand":"dell","name":"Inspiron 14","price":55990,"rating":4.6,"details":"14-inch, 16 GB RAM, 512 GB SSD"},
+  {"id":"LAP02","category":"laptop","brand":"hp","name":"Pavilion 15","price":57990,"rating":4.5,"details":"15-inch, 16 GB RAM, 512 GB SSD"},
+  {"id":"LAP03","category":"laptop","brand":"lenovo","name":"IdeaPad Slim","price":49500,"rating":4.4,"details":"14-inch, 8 GB RAM, 512 GB SSD"},
+  {"id":"PHN01","category":"phone","brand":"samsung","name":"Galaxy A55","price":37999,"rating":4.6,"details":"8 GB RAM, 256 GB storage, 5G"},
+  {"id":"PHN02","category":"phone","brand":"nothing","name":"Phone 2a","price":24999,"rating":4.5,"details":"8 GB RAM, 128 GB storage, 5G"},
+  {"id":"PHN03","category":"phone","brand":"apple","name":"iPhone 14","price":69900,"rating":4.7,"details":"128 GB storage, 5G"},
+  {"id":"HP01","category":"headphones","brand":"sony","name":"WH-CH520","price":4490,"rating":4.5,"details":"Wireless, 50-hour battery"},
+  {"id":"HP02","category":"headphones","brand":"boat","name":"Rockerz 450","price":1499,"rating":4.2,"details":"Wireless, 15-hour battery"},
+  {"id":"HP03","category":"headphones","brand":"bose","name":"QuietComfort SE","price":24900,"rating":4.8,"details":"Wireless noise cancellation"},
+  {"id":"TAB01","category":"tablet","brand":"samsung","name":"Galaxy Tab S9 FE","price":44999,"rating":4.6,"details":"10.9-inch, 128 GB storage"},
+  {"id":"TAB02","category":"tablet","brand":"apple","name":"iPad 10","price":44900,"rating":4.7,"details":"10.9-inch, 64 GB storage"},
+  {"id":"WAT01","category":"watch","brand":"samsung","name":"Galaxy Watch 6","price":26999,"rating":4.5,"details":"AMOLED, GPS, 40 mm"}
+]
