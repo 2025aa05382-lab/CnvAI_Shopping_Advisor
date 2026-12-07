@@ -22,6 +22,7 @@ def init_database():
             brand TEXT,
             brands TEXT,
             min_rating REAL,
+            ranking_mode TEXT DEFAULT 'rating',
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS conversations (
@@ -37,6 +38,8 @@ def init_database():
         conn.execute("ALTER TABLE preferences ADD COLUMN min_price REAL")
     if "brands" not in preference_columns:
         conn.execute("ALTER TABLE preferences ADD COLUMN brands TEXT")
+    if "ranking_mode" not in preference_columns:
+        conn.execute("ALTER TABLE preferences ADD COLUMN ranking_mode TEXT DEFAULT 'rating'")
     conn.commit()
     conn.close()
 
@@ -55,11 +58,11 @@ def save_preference(session_id, updates):
             fields[key] = value
     else:
         fields = {"session_id": session_id, "category": None, "max_price": None, "min_price": None,
-                  "brand": None, "brands": None, "min_rating": None}
+                  "brand": None, "brands": None, "min_rating": None, "ranking_mode": "rating"}
         fields.update(updates)
     conn.execute("""
-        INSERT INTO preferences(session_id, category, max_price, min_price, brand, brands, min_rating)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO preferences(session_id, category, max_price, min_price, brand, brands, min_rating, ranking_mode)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(session_id) DO UPDATE SET
             category=excluded.category,
             max_price=excluded.max_price,
@@ -67,19 +70,20 @@ def save_preference(session_id, updates):
             brand=excluded.brand,
             brands=excluded.brands,
             min_rating=excluded.min_rating,
+            ranking_mode=excluded.ranking_mode,
             updated_at=CURRENT_TIMESTAMP
-    """, (session_id, fields["category"], fields["max_price"], fields["min_price"], fields["brand"], json.dumps(fields.get("brands")) if fields.get("brands") is not None else None, fields["min_rating"]))
+    """, (session_id, fields["category"], fields["max_price"], fields["min_price"], fields["brand"], json.dumps(fields.get("brands")) if fields.get("brands") is not None else None, fields["min_rating"], fields.get("ranking_mode", "rating")))
     conn.commit()
     conn.close()
 
 
 def get_preferences(session_id):
     conn = sqlite3.connect(DB_PATH)
-    row = conn.execute("SELECT category, max_price, min_price, brand, brands, min_rating FROM preferences WHERE session_id = ?", (session_id,)).fetchone()
+    row = conn.execute("SELECT category, max_price, min_price, brand, brands, min_rating, ranking_mode FROM preferences WHERE session_id = ?", (session_id,)).fetchone()
     conn.close()
     if not row:
-        return {"category": None, "max_price": None, "min_price": None, "brand": None, "brands": None, "min_rating": None}
-    preferences = dict(zip(["category", "max_price", "min_price", "brand", "brands", "min_rating"], row))
+        return {"category": None, "max_price": None, "min_price": None, "brand": None, "brands": None, "min_rating": None, "ranking_mode": "rating"}
+    preferences = dict(zip(["category", "max_price", "min_price", "brand", "brands", "min_rating", "ranking_mode"], row))
     preferences["brands"] = json.loads(preferences["brands"]) if preferences["brands"] else None
     return preferences
 
@@ -148,6 +152,12 @@ def filter_catalogue(text, session_id, sort_mode=None):
         for key in ("brand", "brands", "max_price", "min_price", "min_rating"):
             if key not in updates:
                 updates[key] = None
+    cheapest_requested = re.search(r"\b(cheapest|lowest[- ]priced|least expensive)\b", text.lower())
+    rating_requested = re.search(r"\b(best|top[- ]rated|highest[- ]rated)\b", text.lower())
+    if cheapest_requested:
+        updates["ranking_mode"] = "cheapest"
+    elif rating_requested:
+        updates["ranking_mode"] = "rating"
     save_preference(session_id, updates)
     preferences = get_preferences(session_id)
     if updates.get("brands"):
@@ -169,8 +179,7 @@ def filter_catalogue(text, session_id, sort_mode=None):
         if preferences["min_rating"] is not None and product["rating"] < preferences["min_rating"]:
             continue
         matches.append(product)
-    cheapest_requested = re.search(r"\b(cheapest|lowest[- ]priced|least expensive)\b", text.lower())
-    if sort_mode == "cheapest" or cheapest_requested:
+    if sort_mode == "cheapest" or preferences.get("ranking_mode") == "cheapest":
         matches.sort(key=lambda item: (item["price"], -item["rating"]))
     else:
         matches.sort(key=lambda item: (item["rating"], -item["price"]), reverse=True)
