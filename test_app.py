@@ -21,6 +21,32 @@ class ShoppingAdvisorTests(unittest.TestCase):
         self.assertEqual(preferences["brand"], "dell")
         self.assertTrue(all(product["brand"] == "dell" for product in matches))
 
+    def test_reset_clears_multi_brand_and_ranking(self):
+        app.respond("unit-r2-reset", "Find the cheapest Samsung and Apple watches")
+        app.save_preference("unit-r2-reset", {
+            "category": None,
+            "max_price": None,
+            "brand": None,
+            "brands": None,
+            "min_price": None,
+            "min_rating": None,
+            "ranking_mode": "rating",
+        })
+        preferences, matches = app.filter_catalogue("Under 60000", "unit-r2-reset")
+        self.assertIsNone(preferences["brands"])
+        self.assertIsNone(preferences["brand"])
+        self.assertEqual(preferences["ranking_mode"], "rating")
+        self.assertTrue(all(product["price"] <= 60000 for product in matches))
+
+    def test_cheapest_ranking_survives_lenovo_followup(self):
+        app.respond("unit-r3-ranking", "Find the cheapest laptop")
+        preferences, matches = app.filter_catalogue("I prefer Lenovo", "unit-r3-ranking")
+        self.assertEqual(preferences["ranking_mode"], "cheapest")
+        self.assertEqual(preferences["brand"], "lenovo")
+        prices = [product["price"] for product in matches]
+        self.assertEqual(prices, sorted(prices))
+        self.assertEqual(matches[0]["price"], 34965)
+
     def test_watch_query_clears_stale_samsung_brand(self):
         app.respond("unit-stale-watch-brand", "I prefer Samsung")
         preferences, matches = app.filter_catalogue("Find watches", "unit-stale-watch-brand")
