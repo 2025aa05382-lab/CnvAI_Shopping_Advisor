@@ -70,6 +70,8 @@ with st.sidebar:
         }
         for key, value in preferences.items():
             if value is not None:
+                if key == "ranking_mode":
+                    continue
                 if key in {"max_price", "min_price"}:
                     value = f"INR {value:,.0f}"
                 elif key == "brands":
@@ -86,7 +88,7 @@ with st.sidebar:
     if st.button("Start over", use_container_width=True, key="start_over"):
         app.save_preference(
             st.session_state.session_id,
-            {"category": None, "max_price": None, "min_price": None, "brand": None, "min_rating": None},
+            {"category": None, "max_price": None, "min_price": None, "brand": None, "brands": None, "min_rating": None, "ranking_mode": "rating"},
         )
         st.session_state.messages = []
         st.session_state.matches = []
