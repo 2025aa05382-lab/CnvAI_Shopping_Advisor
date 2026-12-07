@@ -67,7 +67,7 @@ Each CLI launch and smoke run uses a new session ID, so saved preferences from a
 
 - `app.py` - dialogue logic, parsing, memory, catalogue filtering and CLI
 - `catalogue.json` - authorized synthetic catalogue containing 1,012 products across 19 categories
-- `test_app.py` - 23 focused unit and negative tests
+- `test_app.py` - 25 focused unit and negative tests
 - `transcripts.txt` - five executable conversation records
 - `contribution_matrix.md` - member evidence matrix
 - `report.md` - technical report source
