@@ -1,6 +1,9 @@
 __pycache__/
 *.py[cod]
 shopping.db
-assignment-source.docx
-~$*.docx
-P11_PhaseI_Report_Draft.pdf
+submission/
+*.docx
+*.pdf
+snapshot-review/
+R*-*.png
+snapshot-*.png
