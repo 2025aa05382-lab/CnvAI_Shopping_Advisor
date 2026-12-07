@@ -146,9 +146,14 @@ with main_col:
         earlier_messages = st.session_state.messages[:-2]
         if earlier_messages:
             st.markdown("### Earlier conversation")
-            for message in earlier_messages:
-                with st.chat_message(message["role"]):
-                    st.markdown(message["content"])
+            earlier_turns = [
+                earlier_messages[index:index + 2]
+                for index in range(0, len(earlier_messages), 2)
+            ]
+            for turn in reversed(earlier_turns):
+                for message in turn:
+                    with st.chat_message(message["role"]):
+                        st.markdown(message["content"])
 
 with results_col:
     st.subheader("Current matches")
