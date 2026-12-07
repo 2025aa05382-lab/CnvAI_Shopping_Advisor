@@ -44,6 +44,10 @@ st.markdown(
     .product-rating { float: right; color: #8a5c12; font-weight: 750; }
     .product-details { color: #526158; line-height: 1.45; margin-top: 0.8rem; }
     .preference-chip { display: inline-block; background: #dde9e2; color: #173f35; border-radius: 999px; padding: 0.35rem 0.65rem; margin: 0.2rem; font-size: 0.82rem; }
+    [data-testid="stSidebar"] [data-testid="stButton"] button { background: #2f6b5b !important; color: #ffffff !important; border: 1px solid #f7faf8 !important; }
+    [data-testid="stSidebar"] [data-testid="stButton"] button p { color: #ffffff !important; }
+    [data-testid="stSidebar"] [data-testid="stButton"] button:hover { background: #3e806d !important; color: #ffffff !important; border-color: #ffffff !important; }
+    [data-testid="stSidebar"] [data-testid="stButton"] button:hover p { color: #ffffff !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -79,7 +83,7 @@ with st.sidebar:
         st.markdown('<span class="preference-chip">Ranking: rating first</span>', unsafe_allow_html=True)
 
     st.divider()
-    if st.button("Start over", use_container_width=True):
+    if st.button("Start over", use_container_width=True, key="start_over"):
         app.save_preference(
             st.session_state.session_id,
             {"category": None, "max_price": None, "min_price": None, "brand": None, "min_rating": None},
