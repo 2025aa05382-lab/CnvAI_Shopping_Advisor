@@ -2,11 +2,17 @@ import argparse
 import json
 import re
 import sqlite3
+import tempfile
+import os
 import uuid
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "shopping.db"
+DB_PATH = (
+    Path(tempfile.gettempdir()) / "cnvai_shopping.db"
+    if os.name != "nt"
+    else BASE_DIR / "shopping.db"
+)
 CATALOG_PATH = BASE_DIR / "catalogue.json"
 
 
