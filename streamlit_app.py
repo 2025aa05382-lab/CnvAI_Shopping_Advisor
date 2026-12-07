@@ -127,7 +127,6 @@ with main_col:
             st.session_state.sort_mode = "rating"
 
         st.session_state.messages.append({"role": "user", "content": query})
-        response = app.respond(st.session_state.session_id, query)
         try:
             preferences, matches = app.filter_catalogue(query, st.session_state.session_id)
         except ValueError:
@@ -139,6 +138,11 @@ with main_col:
             else:
                 matches.sort(key=lambda product: (product["rating"], -product["price"]), reverse=True)
         st.session_state.matches = matches
+        if st.session_state.sort_mode == "cheapest":
+            from app import format_response
+            response = format_response(preferences, matches)
+        else:
+            response = app.format_response(preferences, matches)
         st.session_state.messages.append({"role": "assistant", "content": response})
         st.rerun()
 
